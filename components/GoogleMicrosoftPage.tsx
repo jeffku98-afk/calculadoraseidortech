@@ -240,10 +240,57 @@ export function GoogleMicrosoftPage() {
                 <Radio value="nativa">
                   <div>
                     <p className="font-semibold text-seidor-400">Nativa</p>
-                    <p className="text-sm text-seidor-500">15 horas</p>
+                    <p className="text-sm text-seidor-500">20 horas</p>
                   </div>
                 </Radio>
               </RadioGroup>
+
+              {/* Opciones exclusivas de la configuración Nativa */}
+              {state.configuracionTenant === "nativa" && (
+                <div className="mt-4 space-y-3 pt-4 border-t border-gray-100">
+                  <Switch
+                    isSelected={state.nativaCrearPoliticasRetencion}
+                    onValueChange={state.setNativaCrearPoliticasRetencion}
+                  >
+                    <div>
+                      <p className="font-semibold text-seidor-400">
+                        Creación de políticas de retención
+                      </p>
+                      <p className="text-sm text-seidor-500">1 hora</p>
+                    </div>
+                  </Switch>
+
+                  <div className="space-y-2">
+                    <div>
+                      <p className="font-semibold text-seidor-400">
+                        Asignación de licencia por usuario
+                      </p>
+                      <p className="text-sm text-seidor-500">
+                        5 minutos por cada usuario
+                      </p>
+                    </div>
+                    <Input
+                      type="number"
+                      label="Cantidad de usuarios"
+                      placeholder="Ej: 30"
+                      value={state.nativaUsuariosLicencia.toString()}
+                      onValueChange={(value) =>
+                        state.setNativaUsuariosLicencia(parseInt(value) || 0)
+                      }
+                      min={0}
+                      className="max-w-xs"
+                      endContent={
+                        <span className="text-gray-500 text-sm">usuarios</span>
+                      }
+                      description={
+                        state.nativaUsuariosLicencia > 0
+                          ? `${state.nativaUsuariosLicencia * 5} minutos total`
+                          : ""
+                      }
+                    />
+                  </div>
+                </div>
+              )}
 
               {/* Nota de advertencia para opción Nativa */}
               {state.configuracionTenant === "nativa" && (

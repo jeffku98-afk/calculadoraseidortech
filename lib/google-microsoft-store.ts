@@ -12,7 +12,11 @@ export interface GoogleMicrosoftState {
   
   // Configuración de Tenant (BitTitan o Nativa)
   configuracionTenant: "bittitan" | "nativa";
-  
+
+  // Opciones exclusivas de configuración Nativa
+  nativaCrearPoliticasRetencion: boolean; // 1 hora
+  nativaUsuariosLicencia: number;         // 5 min por usuario
+
   // Nombre del Cliente
   nombreCliente: string;
   
@@ -84,6 +88,8 @@ interface GoogleMicrosoftActions {
   setCantidadDominios: (cantidad: number) => void;
   setCantidadUsuarios: (cantidad: number) => void;
   setConfiguracionTenant: (config: "bittitan" | "nativa") => void;
+  setNativaCrearPoliticasRetencion: (activo: boolean) => void;
+  setNativaUsuariosLicencia: (cantidad: number) => void;
   setNombreCliente: (nombre: string) => void;
   setIncrementalBuzonesSemana: (gb: number) => void;
   setPesoTotalMigracion: (peso: number) => void;
@@ -129,6 +135,8 @@ const initialState: GoogleMicrosoftState = {
   cantidadDominios: 0,
   cantidadUsuarios: 0,
   configuracionTenant: "bittitan",
+  nativaCrearPoliticasRetencion: false,
+  nativaUsuariosLicencia: 0,
   nombreCliente: "",
   incrementalBuzonesSemana: 0,
   pesoTotalMigracion: 0,
@@ -175,7 +183,18 @@ export const useGoogleMicrosoftStore = create<
   setPanel: (panel) => set({ panel }),
   setCantidadDominios: (cantidadDominios) => set({ cantidadDominios }),
   setCantidadUsuarios: (cantidadUsuarios) => set({ cantidadUsuarios }),
-  setConfiguracionTenant: (configuracionTenant) => set({ configuracionTenant }),
+  setConfiguracionTenant: (configuracionTenant) =>
+    set({
+      configuracionTenant,
+      // Al volver a BitTitan se limpian las opciones exclusivas de Nativa
+      ...(configuracionTenant === "bittitan"
+        ? { nativaCrearPoliticasRetencion: false, nativaUsuariosLicencia: 0 }
+        : {}),
+    }),
+  setNativaCrearPoliticasRetencion: (nativaCrearPoliticasRetencion) =>
+    set({ nativaCrearPoliticasRetencion }),
+  setNativaUsuariosLicencia: (nativaUsuariosLicencia) =>
+    set({ nativaUsuariosLicencia }),
   setNombreCliente: (nombreCliente) => set({ nombreCliente }),
   setIncrementalBuzonesSemana: (incrementalBuzonesSemana) => set({ incrementalBuzonesSemana }),
   setPesoTotalMigracion: (pesoTotalMigracion) => set({ pesoTotalMigracion }),
