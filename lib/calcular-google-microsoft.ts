@@ -89,31 +89,6 @@ export function calcularTiempoGoogleMicrosoft(
       detalle: "Sujeto a limitaciones de la herramienta nativa",
     });
 
-    // 4a. Creación de políticas de retención (Nativa) - 1 hora
-    if (state.nativaCrearPoliticasRetencion) {
-      totalMinutos += 60;
-      desglose.push({
-        concepto: "Creación de políticas de retención (Nativa)",
-        tiempo: "1 hora",
-      });
-    }
-
-    // 4b. Asignación de licencia por usuario (Nativa) - 5 min por usuario
-    if (state.nativaUsuariosLicencia > 0) {
-      const minutosLicencias = state.nativaUsuariosLicencia * 5;
-      totalMinutos += minutosLicencias;
-      const h = Math.floor(minutosLicencias / 60);
-      const m = minutosLicencias % 60;
-      const tiempoTexto =
-        h > 0
-          ? `${h} ${h === 1 ? "hora" : "horas"}${m > 0 ? ` ${m} min` : ""}`
-          : `${m} min`;
-      desglose.push({
-        concepto: "Asignación de licencia por usuario (Nativa)",
-        tiempo: tiempoTexto,
-        detalle: `${state.nativaUsuariosLicencia} usuarios (5 min c/u)`,
-      });
-    }
   }
 
   // CONFIGURACIONES ADICIONALES

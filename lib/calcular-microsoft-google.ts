@@ -76,11 +76,12 @@ export function calcularTiempoMicrosoftGoogle(
       detalle: "Configurar Google: 3 horas - Configurar Microsoft: 10 horas",
     });
   } else {
-    // Nativa - Por definir (0 horas por ahora)
+    // Nativa - 20 horas
+    totalMinutos += 1200;
     desglose.push({
       concepto: "Configuración de Tenant (Nativa)",
-      tiempo: "Por definir",
-      detalle: "Tiempo a determinar según configuración específica",
+      tiempo: "20 horas",
+      detalle: "Sujeto a limitaciones de la herramienta nativa",
     });
   }
 

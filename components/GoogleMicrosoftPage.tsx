@@ -21,13 +21,23 @@ import { useGoogleMicrosoftStore } from "@/lib/google-microsoft-store";
 import { calcularTiempoGoogleMicrosoft } from "@/lib/calcular-google-microsoft";
 import { generarPDF, obtenerFechaActual } from "@/lib/generar-pdf";
 import { useSession } from "next-auth/react";
+import { useState } from "react";
 
 export function GoogleMicrosoftPage() {
   const state = useGoogleMicrosoftStore();
   const resultado = calcularTiempoGoogleMicrosoft(state);
   const { data: session } = useSession();
 
+  // Monitoreo de Usuarios es obligatorio para generar el PDF
+  const monitoreoFaltante = state.monitoreoUsuarios <= 0;
+
+  // El aviso superior se oculta al cerrarlo manualmente o al completar el monitoreo
+  const [avisoCerrado, setAvisoCerrado] = useState(false);
+  const mostrarAvisoMonitoreo = monitoreoFaltante && !avisoCerrado;
+
   const handleDescargarPDF = async () => {
+    if (monitoreoFaltante) return;
+
     await generarPDF({
       titulo: "Google a Microsoft",
       fecha: obtenerFechaActual(),
@@ -89,6 +99,39 @@ export function GoogleMicrosoftPage() {
           Migración de Google Workspace a Microsoft 365
         </p>
       </div>
+
+      {/* Aviso superior: Monitoreo de Usuarios obligatorio */}
+      {mostrarAvisoMonitoreo && (
+        <div className="mb-6 flex items-start gap-3 p-4 bg-amber-50 border-l-4 border-amber-500 rounded-lg">
+          <svg
+            className="w-5 h-5 text-amber-600 shrink-0 mt-0.5"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke="currentColor"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
+            />
+          </svg>
+          <p className="flex-1 text-sm text-amber-900">
+            <span className="font-semibold">Es obligatorio considerar el monitoreo de usuarios.</span>{" "}
+            Completa la sección <strong>Monitoreo de Usuarios</strong> para habilitar la descarga del PDF.
+          </p>
+          <button
+            type="button"
+            onClick={() => setAvisoCerrado(true)}
+            aria-label="Cerrar aviso"
+            className="shrink-0 text-amber-600 hover:text-amber-800 transition-colors"
+          >
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Formulario */}
@@ -244,53 +287,6 @@ export function GoogleMicrosoftPage() {
                   </div>
                 </Radio>
               </RadioGroup>
-
-              {/* Opciones exclusivas de la configuración Nativa */}
-              {state.configuracionTenant === "nativa" && (
-                <div className="mt-4 space-y-3 pt-4 border-t border-gray-100">
-                  <Switch
-                    isSelected={state.nativaCrearPoliticasRetencion}
-                    onValueChange={state.setNativaCrearPoliticasRetencion}
-                  >
-                    <div>
-                      <p className="font-semibold text-seidor-400">
-                        Creación de políticas de retención
-                      </p>
-                      <p className="text-sm text-seidor-500">1 hora</p>
-                    </div>
-                  </Switch>
-
-                  <div className="space-y-2">
-                    <div>
-                      <p className="font-semibold text-seidor-400">
-                        Asignación de licencia por usuario
-                      </p>
-                      <p className="text-sm text-seidor-500">
-                        5 minutos por cada usuario
-                      </p>
-                    </div>
-                    <Input
-                      type="number"
-                      label="Cantidad de usuarios"
-                      placeholder="Ej: 30"
-                      value={state.nativaUsuariosLicencia.toString()}
-                      onValueChange={(value) =>
-                        state.setNativaUsuariosLicencia(parseInt(value) || 0)
-                      }
-                      min={0}
-                      className="max-w-xs"
-                      endContent={
-                        <span className="text-gray-500 text-sm">usuarios</span>
-                      }
-                      description={
-                        state.nativaUsuariosLicencia > 0
-                          ? `${state.nativaUsuariosLicencia * 5} minutos total`
-                          : ""
-                      }
-                    />
-                  </div>
-                </div>
-              )}
 
               {/* Nota de advertencia para opción Nativa */}
               {state.configuracionTenant === "nativa" && (
@@ -627,18 +623,27 @@ export function GoogleMicrosoftPage() {
             </CardBody>
           </Card>
 
-          {/* MONITOREO DE USUARIOS */}
-          <Card>
+          {/* MONITOREO DE USUARIOS - OBLIGATORIO */}
+          <Card className={monitoreoFaltante ? "border-2 border-red-300" : ""}>
             <CardHeader className="bg-gradient-to-r from-seidor-400 to-seidor-300 text-white">
-              <div>
-                <h2 className="text-xl font-bold">Monitoreo de Usuarios</h2>
-                <p className="text-sm opacity-90">
-                  10 minutos por cada usuario monitoreado
-                </p>
+              <div className="flex items-center justify-between w-full">
+                <div>
+                  <h2 className="text-xl font-bold">Monitoreo de Usuarios</h2>
+                  <p className="text-sm opacity-90">
+                    10 minutos por cada usuario monitoreado
+                  </p>
+                </div>
+                <Chip
+                  size="sm"
+                  className="bg-white/20 text-white font-semibold border border-white/30"
+                >
+                  Obligatorio
+                </Chip>
               </div>
             </CardHeader>
             <CardBody>
               <Input
+                isRequired
                 type="number"
                 label="Cantidad de usuarios a monitorear"
                 placeholder="Ej: 50"
@@ -646,8 +651,14 @@ export function GoogleMicrosoftPage() {
                 onValueChange={(value) =>
                   state.setMonitoreoUsuarios(parseInt(value) || 0)
                 }
-                min={0}
+                min={1}
                 className="max-w-xs"
+                isInvalid={monitoreoFaltante}
+                errorMessage={
+                  monitoreoFaltante
+                    ? "Ingresa al menos 1 usuario a monitorear"
+                    : undefined
+                }
                 description={
                   state.monitoreoUsuarios > 0
                     ? `${state.monitoreoUsuarios * 10} minutos total`
@@ -1278,6 +1289,19 @@ export function GoogleMicrosoftPage() {
             </Card>
           )}
 
+          {/* Aviso de campo obligatorio pendiente */}
+          {monitoreoFaltante && (
+            <div className="flex items-start gap-2 p-3 bg-red-50 border border-red-200 rounded-lg">
+              <svg className="w-4 h-4 text-red-500 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                  d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+              </svg>
+              <p className="text-sm text-red-600 font-medium">
+                Completa la sección <strong>Monitoreo de Usuarios</strong> para poder descargar el PDF.
+              </p>
+            </div>
+          )}
+
           {/* Botones de acción */}
           <div className="flex gap-3">
             <Button
@@ -1306,7 +1330,7 @@ export function GoogleMicrosoftPage() {
               color="primary"
               variant="solid"
               onPress={handleDescargarPDF}
-              isDisabled={resultado.total === 0}
+              isDisabled={resultado.total === 0 || monitoreoFaltante}
               startContent={
                 <svg
                   className="w-5 h-5"
