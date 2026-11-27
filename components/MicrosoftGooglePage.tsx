@@ -249,9 +249,9 @@ export function MicrosoftGooglePage() {
                 <Radio value="bittitan">
                   <div>
                     <p className="font-semibold text-seidor-400">BitTitan</p>
-                    <p className="text-sm text-seidor-500">13 horas</p>
+                    <p className="text-sm text-seidor-500">20 horas</p>
                     <p className="text-xs text-seidor-400 mt-1">
-                      Configurar Google: 3 horas - Configurar Microsoft: 10 horas
+                      Configuración de tenant origen y destino
                     </p>
                   </div>
                 </Radio>

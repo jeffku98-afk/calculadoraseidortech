@@ -22,6 +22,8 @@ import { calcularTiempoGoogleMicrosoft } from "@/lib/calcular-google-microsoft";
 import { generarPDF, obtenerFechaActual } from "@/lib/generar-pdf";
 import { useSession } from "next-auth/react";
 import { useState } from "react";
+import { generarPDFLimitaciones } from "@/lib/generar-pdf-limitaciones";
+import type { Herramienta } from "@/lib/limitaciones-data";
 
 export function GoogleMicrosoftPage() {
   const state = useGoogleMicrosoftStore();
@@ -34,6 +36,19 @@ export function GoogleMicrosoftPage() {
   // El aviso superior se oculta al cerrarlo manualmente o al completar el monitoreo
   const [avisoCerrado, setAvisoCerrado] = useState(false);
   const mostrarAvisoMonitoreo = monitoreoFaltante && !avisoCerrado;
+
+  // La herramienta de las limitaciones sale de Configuración de Tenant
+  const herramientaSeleccionada: Herramienta =
+    state.configuracionTenant === "bittitan" ? "bittitan" : "nativa";
+
+  const handleDescargarLimitaciones = async () => {
+    await generarPDFLimitaciones({
+      herramienta: herramientaSeleccionada,
+      grupo: "google-microsoft",
+      userName: session?.user?.name ?? undefined,
+      userEmail: session?.user?.email ?? undefined,
+    });
+  };
 
   const handleDescargarPDF = async () => {
     if (monitoreoFaltante) return;
@@ -50,6 +65,11 @@ export function GoogleMicrosoftPage() {
         "El proceso es gradual y puede tardar días o semanas en buzones muy grandes. Para buzones pequeños (5 - 20 GB): 1 a 2 días, para buzones medianos (20 - 50 GB): 2 a 4 días, y para buzones grandes (100 GB a más): 5 a 10 días.",
       userName: session?.user?.name ?? undefined,
       userEmail: session?.user?.email ?? undefined,
+      // Anexa al final las limitaciones de la herramienta elegida
+      limitaciones: {
+        grupo: "google-microsoft",
+        herramientas: [herramientaSeleccionada],
+      },
     });
   };
 
@@ -274,9 +294,9 @@ export function GoogleMicrosoftPage() {
                 <Radio value="bittitan">
                   <div>
                     <p className="font-semibold text-seidor-400">BitTitan</p>
-                    <p className="text-sm text-seidor-500">13 horas</p>
+                    <p className="text-sm text-seidor-500">20 horas</p>
                     <p className="text-xs text-seidor-400 mt-1">
-                      Configurar Google: 3 horas - Configurar Microsoft: 10 horas
+                      Configuración de tenant origen y destino
                     </p>
                   </div>
                 </Radio>
@@ -300,6 +320,33 @@ export function GoogleMicrosoftPage() {
                   </p>
                 </div>
               )}
+
+              {/* Descarga de limitaciones de la herramienta elegida */}
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-gray-100">
+                <p className="text-sm text-gray-600">
+                  Limitaciones de{" "}
+                  <strong className="text-seidor-400">
+                    {herramientaSeleccionada === "bittitan"
+                      ? "BitTitan"
+                      : "la herramienta nativa"}
+                  </strong>{" "}
+                  para esta migración
+                </p>
+                <Button
+                  size="sm"
+                  variant="bordered"
+                  className="border-seidor-400 text-seidor-400"
+                  onPress={handleDescargarLimitaciones}
+                  startContent={
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                        d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                  }
+                >
+                  Descargar PDF de limitaciones
+                </Button>
+              </div>
             </CardBody>
           </Card>
 

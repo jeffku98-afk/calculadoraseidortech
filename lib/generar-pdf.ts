@@ -1,5 +1,7 @@
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
+import { dibujarSeccionLimitaciones } from "./generar-pdf-limitaciones";
+import type { GrupoMigracion, Herramienta } from "./limitaciones-data";
 
 interface DetalleHoras {
   concepto: string;
@@ -10,6 +12,15 @@ interface DetalleHoras {
 interface Consideracion {
   concepto: string;
   detalle: string;
+}
+
+/**
+ * Anexa al PDF las limitaciones de las herramientas indicadas.
+ * Cada herramienta se dibuja en páginas propias al final del documento.
+ */
+interface LimitacionesPDF {
+  grupo: GrupoMigracion;
+  herramientas: Herramienta[];
 }
 
 interface DatosPDF {
@@ -23,6 +34,7 @@ interface DatosPDF {
   disclaimer?: string;
   userName?: string;
   userEmail?: string;
+  limitaciones?: LimitacionesPDF;
 }
 
 // Función para convertir imagen a base64
@@ -470,6 +482,21 @@ export async function generarPDF(datos: DatosPDF) {
     doc.text(disclaimerLines, 20, yPosition + 6);
 
     yPosition += disclaimerHeight + 10;
+  }
+
+  // ==========================================
+  // LIMITACIONES DE LA HERRAMIENTA SELECCIONADA
+  // Se anexan al final, en páginas propias
+  // ==========================================
+  if (datos.limitaciones && datos.limitaciones.herramientas.length > 0) {
+    datos.limitaciones.herramientas.forEach((herramienta) => {
+      dibujarSeccionLimitaciones(
+        doc,
+        herramienta,
+        datos.limitaciones!.grupo,
+        { paginaNueva: true }
+      );
+    });
   }
 
   // ==========================================

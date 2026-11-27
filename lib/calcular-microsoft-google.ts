@@ -69,11 +69,11 @@ export function calcularTiempoMicrosoftGoogle(
 
   // 4. CONFIGURACIÓN DE TENANT - FUSIONADA (igual que Google→Microsoft)
   if (state.configuracionTenant === "bittitan") {
-    totalMinutos += 780; // 13 horas (3h Google + 10h Microsoft)
+    totalMinutos += 1200; // 20 horas
     desglose.push({
       concepto: "Configuración de Tenant (BitTitan)",
-      tiempo: "13 horas",
-      detalle: "Configurar Google: 3 horas - Configurar Microsoft: 10 horas",
+      tiempo: "20 horas",
+      detalle: "Configuración de tenant origen y destino",
     });
   } else {
     // Nativa - 20 horas

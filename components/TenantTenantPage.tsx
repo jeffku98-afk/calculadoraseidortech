@@ -22,6 +22,8 @@ import { calcularTiempoTenantTenant } from "@/lib/calcular-tenant-tenant";
 import { generarPDF, obtenerFechaActual } from "@/lib/generar-pdf";
 import { useSession } from "next-auth/react";
 import { useState } from "react";
+import { generarPDFLimitaciones } from "@/lib/generar-pdf-limitaciones";
+import type { Herramienta } from "@/lib/limitaciones-data";
 
 export function TenantTenantPage() {
   const state = useTenantTenantStore();
@@ -34,6 +36,22 @@ export function TenantTenantPage() {
   // El aviso superior se oculta al cerrarlo manualmente o al completar el monitoreo
   const [avisoCerrado, setAvisoCerrado] = useState(false);
   const mostrarAvisoMonitoreo = monitoreoFaltante && !avisoCerrado;
+
+  // En este módulo la nativa y BitTitan no son excluyentes:
+  // la nativa viene del radio y BitTitan de su propio switch.
+  const herramientasSeleccionadas: Herramienta[] = [
+    ...(state.herramientaMigracion === "nativa" ? (["nativa"] as const) : []),
+    ...(state.usarBitTitan ? (["bittitan"] as const) : []),
+  ];
+
+  const handleDescargarLimitaciones = async (herramienta: Herramienta) => {
+    await generarPDFLimitaciones({
+      herramienta,
+      grupo: "tenant-tenant",
+      userName: session?.user?.name ?? undefined,
+      userEmail: session?.user?.email ?? undefined,
+    });
+  };
 
   const handleDescargarPDF = async () => {
     if (monitoreoFaltante) return;
@@ -50,6 +68,14 @@ export function TenantTenantPage() {
         "El proceso es gradual y puede tardar días o semanas en buzones muy grandes.",
       userName: session?.user?.name ?? undefined,
       userEmail: session?.user?.email ?? undefined,
+      // Anexa al final las limitaciones de las herramientas activas
+      limitaciones:
+        herramientasSeleccionadas.length > 0
+          ? {
+              grupo: "tenant-tenant",
+              herramientas: herramientasSeleccionadas,
+            }
+          : undefined,
     });
   };
 
@@ -307,6 +333,46 @@ export function TenantTenantPage() {
                   </div>
                 </Switch>
               </div>
+
+              {/* Descarga de limitaciones de las herramientas activas */}
+              {herramientasSeleccionadas.length > 0 && (
+                <div className="pt-4 border-t border-seidor-100 space-y-2">
+                  <p className="text-sm text-gray-600">
+                    Limitaciones de{" "}
+                    <strong className="text-seidor-400">
+                      {herramientasSeleccionadas
+                        .map((h) =>
+                          h === "bittitan" ? "BitTitan" : "la herramienta nativa"
+                        )
+                        .join(" y ")}
+                    </strong>{" "}
+                    para esta migración
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {herramientasSeleccionadas.map((h) => (
+                      <Button
+                        key={h}
+                        size="sm"
+                        variant="bordered"
+                        className={
+                          h === "bittitan"
+                            ? "border-indigo-500 text-indigo-700"
+                            : "border-seidor-400 text-seidor-400"
+                        }
+                        onPress={() => handleDescargarLimitaciones(h)}
+                        startContent={
+                          <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                              d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                          </svg>
+                        }
+                      >
+                        PDF — {h === "bittitan" ? "BitTitan" : "Nativa"}
+                      </Button>
+                    ))}
+                  </div>
+                </div>
+              )}
             </CardBody>
           </Card>
 
