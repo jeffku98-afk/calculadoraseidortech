@@ -17,7 +17,8 @@ export type MenuType =
   | "migracion"
   | "backup-acronis"
   | "tiempo-migracion"
-  | "configuracion-tenant";
+  | "configuracion-tenant"
+  | "limitaciones";
 
 export type MenuItem = MenuType;
 

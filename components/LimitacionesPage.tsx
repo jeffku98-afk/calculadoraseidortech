@@ -294,6 +294,14 @@ export function LimitacionesPage() {
             />
           </div>
         </Tab>
+        <Tab key="microsoft-google" title={NOMBRE_GRUPO["microsoft-google"]}>
+          <div className="pt-4">
+            <ContenidoGrupo
+              grupo="microsoft-google"
+              onDescargar={(h) => descargar(h, "microsoft-google")}
+            />
+          </div>
+        </Tab>
       </Tabs>
 
       {/* Pendientes de validar */}

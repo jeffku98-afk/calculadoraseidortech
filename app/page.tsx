@@ -12,6 +12,7 @@ import { PSTMicrosoftPage } from "@/components/PSTMicrosoftPage";
 import { FileServerSharePointPage } from "@/components/FileServerSharePointPage";
 import { TiempoMigracionPage } from "@/components/TiempoMigracionPage";
 import { ConfiguracionTenantPage } from "@/components/ConfiguracionTenantPage";
+import { LimitacionesPage } from "@/components/LimitacionesPage";
 import { useNavigationStore } from "@/lib/store";
 import { Button } from "@nextui-org/react";
 
@@ -112,6 +113,8 @@ export default function Home() {
           {currentMenu === "tiempo-migracion" && <TiempoMigracionPage />}
 
           {currentMenu === "configuracion-tenant" && <ConfiguracionTenantPage />}
+
+          {currentMenu === "limitaciones" && <LimitacionesPage />}
         </main>
       </div>
     </div>

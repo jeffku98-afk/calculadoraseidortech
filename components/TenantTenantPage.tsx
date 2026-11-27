@@ -297,12 +297,20 @@ export function TenantTenantPage() {
                     </p>
                   </div>
                 </Radio>
-                <Radio value="nativa">
+                <Radio value="nativa" isDisabled={state.usarBitTitan}>
                   <div>
-                    <p className="font-semibold text-seidor-400">
+                    <p
+                      className={`font-semibold ${
+                        state.usarBitTitan ? "text-gray-400" : "text-seidor-400"
+                      }`}
+                    >
                       Herramienta nativa de Microsoft
                     </p>
-                    <p className="text-sm text-seidor-500">15 horas</p>
+                    <p className="text-sm text-seidor-500">
+                      {state.usarBitTitan
+                        ? "No disponible con BitTitan activo"
+                        : "15 horas"}
+                    </p>
                   </div>
                 </Radio>
               </RadioGroup>
@@ -324,11 +332,22 @@ export function TenantTenantPage() {
                 <Switch
                   isSelected={state.usarBitTitan}
                   onValueChange={state.setUsarBitTitan}
+                  isDisabled={state.herramientaMigracion === "nativa"}
                 >
                   <div>
-                    <p className="font-semibold text-indigo-700">BitTitan</p>
+                    <p
+                      className={`font-semibold ${
+                        state.herramientaMigracion === "nativa"
+                          ? "text-gray-400"
+                          : "text-indigo-700"
+                      }`}
+                    >
+                      BitTitan
+                    </p>
                     <p className="text-sm text-gray-500">
-                      Habilita la calculadora de tiempo de migración BitTitan
+                      {state.herramientaMigracion === "nativa"
+                        ? "No disponible con la herramienta nativa"
+                        : "Habilita la calculadora de tiempo de migración BitTitan"}
                     </p>
                   </div>
                 </Switch>

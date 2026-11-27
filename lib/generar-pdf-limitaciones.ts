@@ -21,6 +21,32 @@ const COLOR_ADV_TEXTO: [number, number, number] = [138, 59, 5];
 const MARGEN_X = 15;
 const MARGEN_INFERIOR = 32;
 
+/**
+ * Las fuentes base de jsPDF (Helvetica) usan WinAnsiEncoding: cualquier
+ * carácter fuera de ese set se imprime como basura Y rompe el espaciado de
+ * toda la línea. Los acentos del español sí están incluidos; la flecha, los
+ * guiones largos y las comillas tipográficas no.
+ */
+const REEMPLAZOS_PDF: Array<[RegExp, string]> = [
+  [/→/g, "a"], // → (flecha derecha)
+  [/←/g, "de"], // ←
+  [/↔/g, "y"], // ↔
+  [/≈/g, "aprox. "], // ≈
+  [/[–—]/g, "-"], // – —
+  [/[‘’]/g, "'"], // ' '
+  [/[“”]/g, '"'], // " "
+  [/…/g, "..."], // …
+  [/ /g, " "], // espacio duro
+  [/[•●]/g, "-"], // • ●
+];
+
+function txt(valor: string): string {
+  return REEMPLAZOS_PDF.reduce(
+    (acc, [patron, reemplazo]) => acc.replace(patron, reemplazo),
+    valor
+  );
+}
+
 async function cargarLogoBase64(): Promise<string> {
   return new Promise((resolve, reject) => {
     const img = new Image();
@@ -104,14 +130,16 @@ export function dibujarSeccionLimitaciones(
   y += 7;
 
   doc.setFontSize(11);
-  doc.text(NOMBRE_HERRAMIENTA[herramienta], MARGEN_X, y);
+  doc.text(txt(NOMBRE_HERRAMIENTA[herramienta]), MARGEN_X, y);
   y += 6;
 
   doc.setTextColor(...COLOR_GRIS);
   doc.setFontSize(9);
   doc.setFont("helvetica", "normal");
   doc.text(
-    `${NOMBRE_GRUPO[grupo]}  ·  Solo usuarios cloud  ·  Fuentes revisadas el ${FECHA_REVISION}`,
+    txt(
+      `${NOMBRE_GRUPO[grupo]}  -  Solo usuarios cloud  -  Fuentes revisadas el ${FECHA_REVISION}`
+    ),
     MARGEN_X,
     y
   );
@@ -135,7 +163,7 @@ export function dibujarSeccionLimitaciones(
     doc.setTextColor(...COLOR_PRIMARIO);
     doc.setFontSize(11);
     doc.setFont("helvetica", "bold");
-    doc.text(escenario.titulo, MARGEN_X, y);
+    doc.text(txt(escenario.titulo), MARGEN_X, y);
     y += 5;
 
     const subtitulo =
@@ -145,7 +173,7 @@ export function dibujarSeccionLimitaciones(
     doc.setTextColor(...COLOR_GRIS);
     doc.setFontSize(8.5);
     doc.setFont("helvetica", "italic");
-    doc.text(subtitulo, MARGEN_X, y);
+    doc.text(txt(subtitulo), MARGEN_X, y);
     y += 6;
 
     items.forEach((item: ItemLimitacion) => {
@@ -154,7 +182,7 @@ export function dibujarSeccionLimitaciones(
         doc.setTextColor(...COLOR_TEXTO);
         doc.setFontSize(9);
         doc.setFont("helvetica", "bold");
-        doc.text(item.texto, MARGEN_X + 2, y);
+        doc.text(txt(item.texto), MARGEN_X + 2, y);
         y += 5;
         return;
       }
@@ -162,7 +190,7 @@ export function dibujarSeccionLimitaciones(
       if (item.tipo === "advertencia") {
         doc.setFontSize(8.5);
         doc.setFont("helvetica", "normal");
-        const lineas = doc.splitTextToSize(item.texto, anchoUtil - 14);
+        const lineas = doc.splitTextToSize(txt(item.texto), anchoUtil - 14);
         const alto = lineas.length * 4 + 5;
 
         saltarSiNoCabe(alto + 2);
@@ -182,13 +210,13 @@ export function dibujarSeccionLimitaciones(
       // Item normal con viñeta
       doc.setFontSize(8.5);
       doc.setFont("helvetica", "normal");
-      const lineas = doc.splitTextToSize(item.texto, anchoUtil - 8);
+      const lineas = doc.splitTextToSize(txt(item.texto), anchoUtil - 8);
       const alto = lineas.length * 4;
 
       saltarSiNoCabe(alto + 2);
 
       doc.setTextColor(...COLOR_PRIMARIO);
-      doc.text("•", MARGEN_X + 3, y);
+      doc.text("-", MARGEN_X + 3, y);
       doc.setTextColor(...COLOR_TEXTO);
       doc.text(lineas, MARGEN_X + 7, y);
       y += alto + 1.5;
@@ -202,7 +230,7 @@ export function dibujarSeccionLimitaciones(
   doc.setFont("helvetica", "italic");
   const nota =
     "Las limitaciones marcadas con fondo naranja corresponden a puntos no documentados o contradictorios entre fuentes oficiales: deben validarse en un piloto antes de comprometer alcance.";
-  const lineasNota = doc.splitTextToSize(nota, anchoUtil);
+  const lineasNota = doc.splitTextToSize(txt(nota), anchoUtil);
   saltarSiNoCabe(lineasNota.length * 4 + 4);
   doc.setTextColor(...COLOR_GRIS);
   doc.text(lineasNota, MARGEN_X, y);
@@ -233,7 +261,7 @@ function dibujarFuentes(doc: jsPDF, yInicial: number): number {
   doc.setFont("helvetica", "normal");
 
   FUENTES.forEach((fuente) => {
-    const lineas = doc.splitTextToSize(`${fuente.titulo} — ${fuente.url}`, anchoUtil - 6);
+    const lineas = doc.splitTextToSize(txt(`${fuente.titulo} - ${fuente.url}`), anchoUtil - 6);
     const alto = lineas.length * 3.5;
 
     if (y + alto > pageHeight - MARGEN_INFERIOR) {
@@ -300,7 +328,7 @@ function dibujarPiePaginas(
     doc.setFontSize(7);
     doc.setTextColor(...COLOR_GRIS);
     doc.text(
-      `Calculadora de Horas de SEIDOR  ·  Página ${i} de ${total}`,
+      `Calculadora de Horas de SEIDOR  -  Página ${i} de ${total}`,
       pageWidth / 2,
       pageHeight - 8,
       { align: "center" }

@@ -187,17 +187,36 @@ export const useTenantTenantStore = create<
   setMostrarAdvertenciaReglas: (mostrarAdvertenciaReglas) => set({ mostrarAdvertenciaReglas }),
   setHerramientaNativa: (herramientaNativa) => set({ herramientaNativa }),
   setUsarShareGate: (usarShareGate) => set({ usarShareGate }),
+  // Nativa y BitTitan son excluyentes entre sí.
+  // ShareGate sí puede convivir con BitTitan.
   setHerramientaMigracion: (herramientaMigracion) =>
     set({
       herramientaMigracion,
       usarShareGate: herramientaMigracion === "sharegate",
       herramientaNativa: herramientaMigracion === "nativa",
-      // Si cambia a Nativa, resetear opciones de sitios (dependían de ShareGate)
+      // Al pasar a Nativa: apagar BitTitan y resetear las opciones de sitios,
+      // que dependían de ShareGate.
       ...(herramientaMigracion === "nativa"
-        ? { sitiosSharepoint: false, configuracionPermisos: false, cantidadSitios: 0 }
+        ? {
+            usarBitTitan: false,
+            sitiosSharepoint: false,
+            configuracionPermisos: false,
+            cantidadSitios: 0,
+          }
         : {}),
     }),
-  setUsarBitTitan: (usarBitTitan) => set({ usarBitTitan }), // NUEVO
+  setUsarBitTitan: (usarBitTitan) =>
+    set((estado) =>
+      // Al encender BitTitan estando en Nativa, se vuelve a ShareGate
+      usarBitTitan && estado.herramientaMigracion === "nativa"
+        ? {
+            usarBitTitan,
+            herramientaMigracion: "sharegate" as const,
+            usarShareGate: true,
+            herramientaNativa: false,
+          }
+        : { usarBitTitan }
+    ),
   setCrearPoliticasRetencion: (crearPoliticasRetencion) =>
     set({ crearPoliticasRetencion }),
   setPoliticasRetencion: (politicasRetencion) => set({ politicasRetencion }),

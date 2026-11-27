@@ -9,7 +9,10 @@
 
 export type Herramienta = "nativa" | "bittitan";
 
-export type GrupoMigracion = "google-microsoft" | "tenant-tenant";
+export type GrupoMigracion =
+  | "google-microsoft"
+  | "tenant-tenant"
+  | "microsoft-google";
 
 export interface ItemLimitacion {
   texto: string;
@@ -36,7 +39,24 @@ export const NOMBRE_HERRAMIENTA: Record<Herramienta, string> = {
 export const NOMBRE_GRUPO: Record<GrupoMigracion, string> = {
   "google-microsoft": "Google → Microsoft",
   "tenant-tenant": "Microsoft → Microsoft (tenant a tenant)",
+  "microsoft-google": "Microsoft → Google",
 };
+
+/**
+ * Grupos cuyo contenido proviene del documento de limitaciones revisado.
+ * "microsoft-google" aún no está cubierto: ver nota en sus escenarios.
+ */
+export const GRUPOS_DOCUMENTADOS: GrupoMigracion[] = [
+  "google-microsoft",
+  "tenant-tenant",
+];
+
+export function grupoEstaDocumentado(grupo: GrupoMigracion): boolean {
+  return GRUPOS_DOCUMENTADOS.includes(grupo);
+}
+
+const AVISO_NO_CUBIERTO =
+  "El documento de limitaciones vigente cubre únicamente las direcciones Google a Microsoft y Microsoft a Microsoft (tenant a tenant). La dirección Microsoft a Google no ha sido relevada: no asumir que aplican las limitaciones de la dirección inversa, porque los productos de destino y sus límites son distintos. Validar contra la documentación oficial antes de comprometer alcance.";
 
 export const ESCENARIOS: EscenarioLimitaciones[] = [
   // ───────────────────────────────────────────────────────────
@@ -522,9 +542,27 @@ export const ESCENARIOS: EscenarioLimitaciones[] = [
       },
     ],
   },
+
+  // ───────────────────────────────────────────────────────────
+  // MICROSOFT → GOOGLE
+  // El documento de referencia (revisado el 26/11/2026) no cubre esta
+  // dirección. El escenario se declara para que el módulo funcione, con la
+  // advertencia explícita en lugar de reutilizar el contenido de la dirección
+  // inversa, que describe productos de destino distintos.
+  // ───────────────────────────────────────────────────────────
+  {
+    id: "ms-google",
+    titulo: "Microsoft 365 → Google Workspace",
+    grupo: "microsoft-google",
+    subtituloNativa: "Pendiente de relevamiento",
+    subtituloBitTitan: "Pendiente de relevamiento",
+    nativa: [{ texto: AVISO_NO_CUBIERTO, tipo: "advertencia" }],
+    bittitan: [{ texto: AVISO_NO_CUBIERTO, tipo: "advertencia" }],
+  },
 ];
 
 export const PENDIENTES_VALIDAR: string[] = [
+  "Limitaciones de la dirección Microsoft a Google (Exchange Online a Gmail, OneDrive a Drive), con herramienta nativa y con BitTitan: no cubiertas por el documento vigente.",
   "Papelera, Spam y Drafts de Gmail en destino, con herramienta nativa y con BitTitan en modo carpetas.",
   "Reservas de salas de Google: contradicción dentro de Learn.",
   "Versiones en Drive a OneDrive con BitTitan: contradicción entre artículos.",
