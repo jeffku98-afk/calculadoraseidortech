@@ -59,6 +59,7 @@ export interface GoogleMicrosoftState {
   // Informe de Migración - NUEVO
   informeMigracion: boolean;
   frecuenciaInforme: "semanal" | "mensual";
+  cantidadInformes: number;
 
   // UNIDADES COMPARTIDAS - MIGRACIÓN
   unidadesCompartidasMigracion: boolean; // Activar/desactivar la sección
@@ -109,6 +110,7 @@ interface GoogleMicrosoftActions {
   setMonitoreoUsuarios: (cantidad: number) => void;
   setInformeMigracion: (activo: boolean) => void;
   setFrecuenciaInforme: (frecuencia: "semanal" | "mensual") => void;
+  setCantidadInformes: (cantidad: number) => void;
   setUnidadesCompartidasMigracion: (activo: boolean) => void;
   setSitiosUnidadesCompartidas: (cantidad: number) => void;
   
@@ -154,6 +156,7 @@ const initialState: GoogleMicrosoftState = {
   monitoreoUsuarios: 0,
   informeMigracion: false,
   frecuenciaInforme: "semanal",
+  cantidadInformes: 0,
   unidadesCompartidasMigracion: false,
   sitiosUnidadesCompartidas: 0,
   
@@ -205,6 +208,7 @@ export const useGoogleMicrosoftStore = create<
   setMonitoreoUsuarios: (monitoreoUsuarios) => set({ monitoreoUsuarios }),
   setInformeMigracion: (informeMigracion) => set({ informeMigracion }),
   setFrecuenciaInforme: (frecuenciaInforme) => set({ frecuenciaInforme }),
+  setCantidadInformes: (cantidadInformes) => set({ cantidadInformes }),
   setUnidadesCompartidasMigracion: (unidadesCompartidasMigracion) => set({ unidadesCompartidasMigracion }),
   setSitiosUnidadesCompartidas: (sitiosUnidadesCompartidas) => set({ sitiosUnidadesCompartidas }),
   

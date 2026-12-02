@@ -29,7 +29,7 @@ export interface EscenarioLimitaciones {
   bittitan: ItemLimitacion[];
 }
 
-export const FECHA_REVISION = "26/11/2026";
+export const FECHA_REVISION = "diciembre 2026";
 
 export const NOMBRE_HERRAMIENTA: Record<Herramienta, string> = {
   nativa: "Herramienta nativa de Microsoft",
@@ -66,70 +66,44 @@ export const ESCENARIOS: EscenarioLimitaciones[] = [
     id: "gmail",
     titulo: "Gmail → Exchange Online (Outlook)",
     grupo: "google-microsoft",
-    subtituloNativa: "Lote en EAC o PowerShell",
-    subtituloBitTitan: "Endpoint Gmail API",
+    subtituloNativa: "Herramienta nativa",
+    subtituloBitTitan: "MigrationWiz",
     nativa: [
-      { texto: "Alcance", tipo: "subtitulo" },
-      {
-        texto:
-          "Migra correo y reglas, calendario y contactos. Con PowerShell también tareas (-MigrateTasks), delegados y send as (se omiten con -SkipDelegates) y salas/recursos (-GoogleResource).",
-      },
-      {
-        texto:
-          "Requiere usuarios mail-enabled creados antes y un subdominio de ruteo.",
-      },
-      { texto: "No migra", tipo: "subtitulo" },
-      { texto: "Vacation y respuestas automáticas." },
+      { texto: "Se migra", tipo: "subtitulo" },
+      { texto: "Correo, calendario y contactos." },
+      { texto: "No se migra", tipo: "subtitulo" },
+      { texto: "Respuestas automáticas." },
       { texto: "Calendarios compartidos y colores de eventos." },
       {
         texto:
           "Contactos: máximo 3 correos por contacto; no pasan tags de Gmail, URLs ni tags personalizados.",
       },
+      { texto: "Papelera (Trash), Spam y Drafts." },
       { texto: "Google Vault." },
-      {
-        texto:
-          "Reservas de salas: la tabla de Learn dice que no migran, pero la guía de salas (-GoogleResource) sí copia sus calendarios. Validar.",
-        tipo: "advertencia",
-      },
+      { texto: "Reglas." },
       { texto: "Limitaciones", tipo: "subtitulo" },
-      {
-        texto: "Reglas migradas quedan deshabilitadas; validarlas antes de activar.",
-      },
-      {
-        texto:
-          "Tareas: una sola pasada, sin recurrentes, sin adjuntos, sin jerarquía padre-hijo, sin tareas eliminadas u ocultas.",
-      },
-      {
-        texto:
-          "Delegados: solo estado aceptado; si falta un delegado en destino no se copia ninguno; todos necesitan licencia.",
-      },
       {
         texto:
           "Permisos y delegados de calendario: desactivados globalmente desde junio 2024.",
       },
       { texto: "Salas y recursos: sin coexistencia." },
-      { texto: "Mensaje máximo 35 MB por defecto (transporte)." },
       {
         texto:
-          'MRM o archivado activos generan falsos "missing"; Microsoft recomienda desactivarlos.',
+          "Mensaje máximo 35 MB por defecto. Todo correo que supere los 35 MB no será migrado, por limitaciones de Microsoft.",
       },
       {
         texto:
-          "Throughput de contactos y calendarios depende de la cuota del service account de Google.",
+          'MRM o archivado en línea activos generan falsos "missing"; se sugiere explicar bien el propósito a los clientes.',
       },
-      { texto: "No disponible en GCC High ni DoD." },
       {
         texto:
-          "Papelera (Trash), Spam y Drafts: Learn no documenta cómo se tratan. Validar en piloto.",
+          "Se recomienda tener en cuenta las limitaciones y pre-requisitos para evitar inconvenientes durante la migración.",
         tipo: "advertencia",
       },
     ],
     bittitan: [
       { texto: "Se migra", tipo: "subtitulo" },
-      {
-        texto:
-          "Inbox, carpetas y labels, contactos, calendarios, notificaciones de calendario, categorías de Google, correo silenciado (como normal). Con API también snoozed y programados (sin sus propiedades).",
-      },
+      { texto: "Correos, contactos y calendarios." },
       { texto: "No migra (con Google de origen)", tipo: "subtitulo" },
       {
         texto:
@@ -153,36 +127,20 @@ export const ESCENARIOS: EscenarioLimitaciones[] = [
         texto:
           "Labels a categorías: solo All Mail (una copia); Trash y Deleted Items no se migran; no hay filtrado por carpeta.",
       },
-      { texto: "All Mail se filtra hasta el último delta (indexarla es lenta)." },
       { texto: "Calendario y contactos", tipo: "subtitulo" },
-      {
-        texto:
-          "Solo calendarios propios por defecto (MigrateGmailAllCalendar=1 para todos).",
-      },
+      { texto: "Solo calendarios propios por defecto." },
       {
         texto:
           "No migra el estado de asistencia del organizador; cambiar ubicación durante la migración duplica eventos.",
       },
-      {
-        texto:
-          "Salas: requieren procedimiento con RecipientMapping y cuenta auxiliar.",
-      },
+      { texto: "Salas." },
       {
         texto:
           "Contactos: grupos van a la raíz; tope de campos de Exchange (3 correos); campos personalizados no se migran; suggested contacts omitidos.",
       },
-      { texto: "Operación", tipo: "subtitulo" },
-      { texto: "Importante pasa a alta importancia; Starred a flag rojo." },
       {
         texto:
-          "Throttling de Google: bloqueo de 24 h; problemas con carpetas de más de 100 000 ítems.",
-      },
-      {
-        texto:
-          "Máximo 60 GB por ítem (límite real: Exchange Online). Migra, no sincroniza.",
-      },
-      {
-        texto: "Trash y Spam en modo labels a carpetas: no documentado. Validar.",
+          "Se recomienda eliminar las etiquetas al cliente antes de iniciar la migración; de lo contrario, cada etiqueta se migra como una carpeta independiente.",
         tipo: "advertencia",
       },
     ],
@@ -192,13 +150,26 @@ export const ESCENARIOS: EscenarioLimitaciones[] = [
     titulo: "Google Drive → OneDrive",
     grupo: "google-microsoft",
     subtituloNativa: "Migration Manager",
-    subtituloBitTitan: "Google Drive own service account",
+    subtituloBitTitan: "Google Drive a OneDrive",
     nativa: [
+      { texto: "Se migran", tipo: "subtitulo" },
+      {
+        texto:
+          "Archivos nativos de Google, convertidos: Google Docs a Word, Google Sheets a Excel, Google Slides a PowerPoint.",
+      },
+      { texto: "PDF." },
+      { texto: "Imágenes." },
+      { texto: "Estructuras de carpetas." },
+      { texto: "Archivos Zip y otros formatos compatibles." },
       { texto: "No migra", tipo: "subtitulo" },
       { texto: "Google Sites y Google Maps." },
       {
         texto:
-          "Archivos restringidos, shortcuts, rutas destino de más de 400 caracteres.",
+          'Ningún ítem (documento, carpeta o archivo) cuyo nombre contenga los caracteres " * : < > ? / \\ | , ni archivos con espacio en el nombre. Se recomienda renombrarlos antes de iniciar la migración.',
+      },
+      {
+        texto:
+          "Archivos restringidos, shortcuts y rutas destino de más de 400 caracteres.",
       },
       { texto: "Archivos huérfanos (no se escanean ni aparecen en reportes)." },
       {
@@ -211,7 +182,7 @@ export const ESCENARIOS: EscenarioLimitaciones[] = [
           "Docs a .docx, Sheets a .xlsx, Slides a .pptx; Drawings a PNG; Forms se migran con destino de Forms definido.",
       },
       { texto: "Limitaciones", tipo: "subtitulo" },
-      { texto: "Máximo 250 GB por archivo." },
+      { texto: "Máximo 60 GB por archivo." },
       {
         texto:
           "Permisos a nivel de archivo apagados por defecto; sin mapeo de identidades los archivos heredan la carpeta destino.",
@@ -224,26 +195,37 @@ export const ESCENARIOS: EscenarioLimitaciones[] = [
         texto:
           "Delta: un cambio solo de permisos puede no transferir el archivo; renombrar o reorganizar carpetas duplica.",
       },
-      { texto: "Duplicados en la misma carpeta reciben sufijo (1), (2)." },
       {
         texto:
-          "Archivos de un usuario dentro del Drive de otro solo migran en la tarea del dueño de la carpeta.",
+          "Archivos duplicados o con el mismo nombre: solo se migra el modificado más recientemente.",
+      },
+      { texto: "Archivos de un usuario dentro del Drive de otro no se migran." },
+      {
+        texto:
+          "Archivos anteriores al 2 de mayo de 2022 se reportan con tamaño de 1 byte: muchos archivos nativos de Google no tenían un tamaño tradicional porque su contenido se almacena como datos estructurados en la nube y no como un binario (.docx, .xlsx, .pptx).",
       },
       {
         texto:
-          "Archivos anteriores al 2 de mayo de 2022 se reportan con tamaño de 1 byte.",
-      },
-      {
-        texto:
-          'Errores por ítem no cambian el estado: una tarea puede quedar "Completed" con fallos. Revisar el reporte detallado.',
+          "Se recomienda tener en cuenta las limitaciones y pre-requisitos para evitar inconvenientes durante la migración.",
+        tipo: "advertencia",
       },
     ],
     bittitan: [
+      { texto: "Se migran", tipo: "subtitulo" },
+      {
+        texto:
+          "Archivos nativos de Google, convertidos: Google Docs a Word, Google Sheets a Excel, Google Slides a PowerPoint.",
+      },
+      { texto: "PDF." },
+      { texto: "Imágenes." },
+      { texto: "Estructuras de carpetas." },
+      { texto: "Archivos Zip y otros formatos compatibles." },
       { texto: "No migra", tipo: "subtitulo" },
       {
         texto:
-          '"Shared with Me": hay que agregarlo a My Drive y usar FullCopy.',
+          'Ningún ítem (documento, carpeta o archivo) cuyo nombre contenga los caracteres " * : < > ? / \\ | , ni archivos con espacio en el nombre. Se recomienda renombrarlos antes de iniciar la migración.',
       },
+      { texto: '"Shared with Me".' },
       {
         texto:
           "Shortcuts (solo Drive a Drive), Google Photos, comentarios, scripts y macros, plantillas como tales.",
@@ -261,31 +243,23 @@ export const ESCENARIOS: EscenarioLimitaciones[] = [
       },
       { texto: "Limitaciones", tipo: "subtitulo" },
       {
-        texto: "Máximo 60 GB por archivo; fecha de creación pasa a la de migración.",
+        texto: "Máximo 60 GB por archivo; la fecha de creación pasa a la de migración.",
       },
       {
         texto:
-          'Permisos: "can comment" se descarta; deben migrar junto con documentos en el primer pase; se necesita MapPermissionEmailByPairsInProject=1 si los correos no coinciden.',
+          'Permisos: "can comment" se descarta; todos los permisos deben otorgarse nuevamente en el destino.',
       },
       {
         texto:
-          "FullCopy migra todo My Drive pero el propietario pasa al usuario destino.",
+          "Archivos restringidos, shortcuts y rutas destino de más de 400 caracteres.",
       },
       {
         texto:
-          "OneDrive debe estar aprovisionado (no lo crea); cuentas origen Active; sin MFA, SSO ni ADFS en cuentas de servicio.",
+          "Nombres duplicados no soportados en OneDrive: solo se migra un archivo, el que figure como más reciente.",
       },
       {
         texto:
-          "Ruta máxima 400 caracteres (ShrinkFoldersMaxLength); nombres duplicados no soportados en OneDrive.",
-      },
-      {
-        texto:
-          "Cambiar el dominio después no actualiza archivos ya migrados; el almacenamiento crece al migrar con permisos.",
-      },
-      {
-        texto:
-          "Versiones: el FAQ dice que no se migran; una guía del escenario habla de versiones y metadatos. Validar con soporte o piloto.",
+          "Se recomienda tener en cuenta las limitaciones y pre-requisitos para evitar inconvenientes durante la migración.",
         tipo: "advertencia",
       },
     ],

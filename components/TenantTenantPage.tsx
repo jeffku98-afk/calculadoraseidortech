@@ -834,10 +834,10 @@ export function TenantTenantPage() {
             <CardHeader className="bg-gradient-to-r from-seidor-400 to-seidor-300 text-white">
               <div>
                 <h2 className="text-xl font-bold">
-                  Informe de Migración
+                  Informe de Migración y Presentación
                 </h2>
                 <p className="text-sm opacity-90">
-                  1 hora por informe
+                  2 horas por cada informe
                 </p>
               </div>
             </CardHeader>
@@ -848,7 +848,7 @@ export function TenantTenantPage() {
               >
                 <div>
                   <p className="font-semibold text-seidor-400">
-                    Generar informe de migración
+                    Generar informe de migración y presentación
                   </p>
                   <p className="text-sm text-seidor-500">
                     Informe detallado del proceso de migración
@@ -869,6 +869,31 @@ export function TenantTenantPage() {
                     <Radio value="semanal">Semanal</Radio>
                     <Radio value="mensual">Mensual</Radio>
                   </RadioGroup>
+
+                  <Input
+                    type="number"
+                    label="Cantidad de informes"
+                    placeholder="Ej: 4"
+                    value={state.cantidadInformes.toString()}
+                    onValueChange={(value) =>
+                      state.setCantidadInformes(parseInt(value) || 0)
+                    }
+                    min={0}
+                    size="sm"
+                    className="mt-3 max-w-xs"
+                    endContent={
+                      <span className="text-gray-500 text-sm">
+                        {state.frecuenciaInforme === "semanal"
+                          ? "semanales"
+                          : "mensuales"}
+                      </span>
+                    }
+                    description={
+                      state.cantidadInformes > 0
+                        ? `${state.cantidadInformes * 2} horas en total`
+                        : "Cada informe toma 2 horas"
+                    }
+                  />
                 </div>
               )}
             </CardBody>

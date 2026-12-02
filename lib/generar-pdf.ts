@@ -141,12 +141,7 @@ export async function generarPDF(datos: DatosPDF) {
   doc.text(datos.titulo, 15, yPosition);
   yPosition += 10;
 
-  // Fecha de generación
-  doc.setTextColor(...colorGris);
-  doc.setFontSize(10);
-  doc.setFont("helvetica", "normal");
-  doc.text(`Fecha: ${datos.fecha}`, 15, yPosition);
-  yPosition += 8;
+  // La fecha de dimensionamiento se dibuja destacada encima de la tabla
 
   // Nombre del cliente (si existe)
   if (datos.nombreCliente) {
@@ -293,6 +288,37 @@ export async function generarPDF(datos: DatosPDF) {
   // TABLA DE DESGLOSE - HORAS DE OPERACIÓN
   // ==========================================
   if (datos.desglose.length > 0) {
+    // ── Fecha de Dimensionamiento, destacada sobre la tabla ──
+    const etiquetaFecha = "Fecha de Dimensionamiento:";
+    doc.setFontSize(11);
+    doc.setFont("helvetica", "bold");
+    const anchoEtiqueta = doc.getTextWidth(etiquetaFecha);
+    doc.setFont("helvetica", "normal");
+    const anchoValor = doc.getTextWidth(datos.fecha);
+
+    const padH = 8;
+    const padV = 5;
+    const anchoCaja = anchoEtiqueta + 4 + anchoValor + padH * 2;
+    const altoCaja = 11 + padV;
+
+    // Fondo celeste con barra lateral azul SEIDOR
+    doc.setFillColor(225, 237, 249); // #E1EDF9
+    doc.roundedRect(15, yPosition, anchoCaja, altoCaja, 2, 2, "F");
+    doc.setFillColor(...colorPrimario);
+    doc.roundedRect(15, yPosition, 2.5, altoCaja, 1, 1, "F");
+
+    const baseY = yPosition + altoCaja / 2 + 1.5;
+    doc.setTextColor(...colorPrimario);
+    doc.setFontSize(11);
+    doc.setFont("helvetica", "bold");
+    doc.text(etiquetaFecha, 15 + padH, baseY);
+
+    doc.setTextColor(60, 60, 60);
+    doc.setFont("helvetica", "normal");
+    doc.text(datos.fecha, 15 + padH + anchoEtiqueta + 4, baseY);
+
+    yPosition += altoCaja + 8;
+
     // Separar horas de operación y tiempo de migración BitTitan
     const horasOperacion = datos.desglose.filter(
       item => !item.concepto.includes("Tiempo de migración BitTitan")

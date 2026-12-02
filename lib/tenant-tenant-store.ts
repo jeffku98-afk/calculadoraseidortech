@@ -53,6 +53,7 @@ export interface TenantTenantState {
   // Informe de Migración
   informeMigracion: boolean;
   frecuenciaInforme: "semanal" | "mensual";
+  cantidadInformes: number;
 
   // NUEVO: Monitoreo de usuarios
   monitoreoUsuarios: number;
@@ -105,6 +106,7 @@ interface TenantTenantActions {
   setUsuariosForzarArchivado: (cantidad: number) => void;
   setInformeMigracion: (activo: boolean) => void;
   setFrecuenciaInforme: (frecuencia: "semanal" | "mensual") => void;
+  setCantidadInformes: (cantidad: number) => void;
   // NUEVO
   setMonitoreoUsuarios: (cantidad: number) => void;
   setIncrementalBuzonesSemana: (gb: number) => void;
@@ -151,6 +153,7 @@ const initialState: TenantTenantState = {
   usuariosForzarArchivado: 0,
   informeMigracion: false,
   frecuenciaInforme: "semanal",
+  cantidadInformes: 0,
   // NUEVO
   monitoreoUsuarios: 0,
   incrementalBuzonesSemana: 0,
@@ -232,6 +235,7 @@ export const useTenantTenantStore = create<
   setUsuariosForzarArchivado: (usuariosForzarArchivado) => set({ usuariosForzarArchivado }),
   setInformeMigracion: (informeMigracion) => set({ informeMigracion }),
   setFrecuenciaInforme: (frecuenciaInforme) => set({ frecuenciaInforme }),
+  setCantidadInformes: (cantidadInformes) => set({ cantidadInformes }),
   // NUEVO
   setMonitoreoUsuarios: (monitoreoUsuarios) => set({ monitoreoUsuarios }),
   setIncrementalBuzonesSemana: (incrementalBuzonesSemana) => set({ incrementalBuzonesSemana }),

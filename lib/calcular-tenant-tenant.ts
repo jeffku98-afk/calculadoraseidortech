@@ -228,13 +228,17 @@ export function calcularTiempoTenantTenant(
     });
   }
 
-  // 15. INFORME DE MIGRACIÓN
-  if (state.informeMigracion) {
-    totalMinutos += 60;
+  // 15. INFORME DE MIGRACIÓN Y PRESENTACIÓN
+  if (state.informeMigracion && state.cantidadInformes > 0) {
+    const minutosInformes = state.cantidadInformes * 120; // 2 horas por informe
+    totalMinutos += minutosInformes;
+    const h = Math.floor(minutosInformes / 60);
     desglose.push({
-      concepto: "Informe de migración",
-      tiempo: "1 hora",
-      detalle: `Frecuencia: ${state.frecuenciaInforme}`,
+      concepto: "Informe de migración y presentación",
+      tiempo: `${h} ${h === 1 ? "hora" : "horas"}`,
+      detalle: `${state.cantidadInformes} ${
+        state.cantidadInformes === 1 ? "informe" : "informes"
+      } ${state.frecuenciaInforme === "semanal" ? "semanales" : "mensuales"} (2 h c/u)`,
     });
   }
 
