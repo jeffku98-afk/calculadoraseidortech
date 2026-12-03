@@ -299,7 +299,7 @@ export function PSTMicrosoftPage() {
                           },
                           {
                             label: "Creación del proyecto de exportación",
-                            tiempo: "10 min",
+                            tiempo: "10 min/cuenta",
                           },
                           {
                             label: "Ejecución de la exportación",
@@ -378,7 +378,7 @@ export function PSTMicrosoftPage() {
                       const total =
                         state.escenarioPST === "escenario1"
                           ? enTramoInicial * 20 + enTramoVolumen * 7 + 120
-                          : c * 20 + 10 + 60 + c * 5 + 60;
+                          : c * 20 + c * 10 + 60 + c * 5 + 60;
                       const h = Math.floor(total / 60);
                       const m = total % 60;
                       return (

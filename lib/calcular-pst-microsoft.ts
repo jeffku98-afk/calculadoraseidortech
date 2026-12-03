@@ -119,10 +119,12 @@ export function calcularTiempoPSTMicrosoft(
       detalle: `${cuentas} cuentas (20 min c/u)`,
     });
 
-    totalMinutos += 10;
+    const minProyectoE2 = cuentas * 10;
+    totalMinutos += minProyectoE2;
     desglose.push({
       concepto: "Creación del proyecto de exportación",
-      tiempo: "10 min",
+      tiempo: formatMin(minProyectoE2),
+      detalle: `${cuentas} cuentas (10 min c/u)`,
     });
 
     totalMinutos += 60;
